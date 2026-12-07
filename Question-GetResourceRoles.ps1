@@ -6,6 +6,7 @@
 #
 # v 1.0 Initial Release
 # v 2.0 Migrated to Code Template V 2.0 (a2m_ variables, KeyVault/Stored/Other authentication, log levels, multi language messages)
+# v 2.1 Bugfixes: log path points to this service
 #
 # Last Update: 07.12.2026
 # Code Template V 2.0
@@ -20,7 +21,8 @@ $jsondata = $au2matorhook | ConvertFrom-Json
 
 #region BasicVariables
 #region BasicVariables_LogSettings
-[string]$a2m_LogPath = "C:\_SCOworkingDir\TFS\PS-Services\AZURE - Create Azure Resource Group"
+# Fix v2.1: log path pointed to the folder of another service (Create Azure Resource Group)
+[string]$a2m_LogPath = "C:\_SCOworkingDir\TFS\PS-Services\AZURE - Assign Role to Azure Resource Group"
 [string]$a2m_LogfileName = "Question-GetResourceRoles"
 [string]$a2m_LogLocation = "Local"
 [string]$a2m_LogLevel = "DEBUG"

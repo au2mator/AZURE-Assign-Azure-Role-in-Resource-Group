@@ -7,6 +7,7 @@
 # v 1.0 Initial Release
 # v 2.0 Migrated to Code Template V 2.0 (au2mator Hook, a2m_ variables, KeyVault/Stored/Other authentication,
 #       multi language mails via Graph API or SMTP, log levels)
+# v 2.1 Bugfixes: Teams $select escaped, role assignment response kept out of the return, corrected copied log text
 #
 # Init Release: 30.05.2022
 # Last Update: 07.12.2026
@@ -1111,7 +1112,8 @@ Function Send-TeamsCard ($ServiceName, $Recipient, $RequestID, $RequestStatus, $
     if ($ToChannel) {
         Write-au2matorLog -Type INFO -Text "Send Card to Channel"
         #Get ID for the Team
-        $URLgetteamid = "https://graph.microsoft.com/v1.0/groups?$select=id,resourceProvisioningOptions,displayName"
+        # Fix v2.1: $select was expanded as an (empty) variable inside the double quoted URL, escaped it
+        $URLgetteamid = "https://graph.microsoft.com/v1.0/groups?`$select=id,resourceProvisioningOptions,displayName"
         $TeamID = ((Invoke-RestMethod -Method GET -Uri $URLgetteamid  -Headers $headers).value | Where-Object -property displayName -value $TeamName -eq).id
 
 
@@ -1297,7 +1299,8 @@ try {
                 }
 "@
             
-            Invoke-RestMethod -Method PUT -URI $URL -headers $headers -body $bodyRole
+            # Fix v2.1: the role assignment object was written to the output stream and became part of the au2mator return
+            $null = Invoke-RestMethod -Method PUT -URI $URL -headers $headers -body $bodyRole
             
 
             $a2m_au2matorReturn = Get-EndUserText -Language $TargetUser_Language -Key "Success" -Type au2matorReturn -Placeholders @{ Role = $c_Role; User = $c_User; ResourceGroup = $c_ResourceGroup }
@@ -1307,7 +1310,8 @@ try {
         }
 
         catch {
-            Write-au2matorLog -Type ERROR -Text "Error to create Resource Group"
+            # Fix v2.1: copied log text, this service assigns a role
+            Write-au2matorLog -Type ERROR -Text "Error to assign Azure Role"
             Write-au2matorLog -Type ERROR -Text $Error
         
             $a2m_au2matorReturn = Get-EndUserText -Language $TargetUser_Language -Key "ErrorAssignRole" -Type au2matorReturn -Placeholders @{ Role = $c_Role; ResourceGroup = $c_ResourceGroup; Error = $_.Exception.Message }
