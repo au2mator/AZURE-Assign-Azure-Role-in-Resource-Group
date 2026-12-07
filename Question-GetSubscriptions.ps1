@@ -6,6 +6,7 @@
 #
 # v 1.0 Initial Release
 # v 2.0 Migrated to Code Template V 2.0 (a2m_ variables, KeyVault/Stored/Other authentication, log levels, multi language messages)
+# v 2.1 Bugfixes: subscription list loops over .value (one row per subscription)
 #
 # Last Update: 07.12.2026
 # Code Template V 2.0
@@ -197,11 +198,12 @@ try {
         $Subscriptions = Invoke-RestMethod -Method GET -URI $URL -headers $headers 
         $SubList = @()
 
-        foreach ($Sub in $Subscriptions) {
+        # Fix v2.1: loop over the subscriptions (.value), not over the response object (returned one row with arrays when there is more than one subscription)
+        foreach ($Sub in $Subscriptions.value) {
             $PSObject = New-Object -TypeName PSObject
-            $PSObject | Add-Member -MemberType NoteProperty -Name ID -Value $Sub.value.subscriptionId
-            $PSObject | Add-Member -MemberType NoteProperty -Name Name -Value $Sub.value.displayName
-            $PSObject | Add-Member -MemberType NoteProperty -Name Status -Value $Sub.value.state
+            $PSObject | Add-Member -MemberType NoteProperty -Name ID -Value $Sub.subscriptionId
+            $PSObject | Add-Member -MemberType NoteProperty -Name Name -Value $Sub.displayName
+            $PSObject | Add-Member -MemberType NoteProperty -Name Status -Value $Sub.state
             
             $SubList += $PSObject
         }
